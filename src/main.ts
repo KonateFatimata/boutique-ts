@@ -1,15 +1,9 @@
-import "./style.css";
-import { trouver } from "./dom.ts";
-import { catalogue } from "./catalogue.ts";
-import { formatPrix } from "./outils.ts";
-import type { Produit } from "./types.ts";
+import { catalogue } from "./catalogue";
+import { formatPrix } from "./outils";
+import type { Produit } from "./types";
+import { trouver } from "./dom";
 
-const zoneCatalogue = trouver<HTMLDivElement>("#catalogue");
-const listePanier = trouver<HTMLUListElement>("#lignes-panier");
-const zoneTotal = trouver<HTMLElement>("#total");
-const compteur = trouver<HTMLSpanElement>("#compteur");
-const champRecherche = trouver<HTMLInputElement>("#recherche");
-const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
+const zoneCatalogue = trouver<HTMLDivElement>("catalogue");
 
 function creerCarte(produit: Produit): HTMLElement {
   const article = document.createElement("article");
@@ -38,6 +32,4 @@ function afficherCatalogue(): void {
   zoneCatalogue.replaceChildren(...catalogue.map(creerCarte));
 }
 
-console.log("La boutique démarre");
-console.log(listePanier, zoneTotal, compteur, champRecherche, filtreCategorie);
 afficherCatalogue();
