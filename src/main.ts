@@ -1,4 +1,4 @@
-import { catalogue } from "./catalogue";
+import { catalogue, filtrerProduits } from "./catalogue";
 import { formatPrix } from "./outils";
 import type { Produit, LignePanier } from "./types";
 import { trouver } from "./dom";
@@ -7,6 +7,8 @@ import { ajouterAuPanier, retirerDuPanier, totalPanier, nombreArticles } from ".
 const zoneCatalogue = trouver<HTMLDivElement>("catalogue");
 const listePanier = trouver<HTMLUListElement>("lignes-panier");
 const zoneTotal = trouver<HTMLParagraphElement>("total");
+const champRecherche = trouver<HTMLInputElement>("recherche");
+const filtreCategorie = trouver<HTMLSelectElement>("filtre-categorie");
 const compteur = trouver<HTMLSpanElement>("compteur");
 
 let panier: LignePanier[] = [];
@@ -64,11 +66,30 @@ function afficherPanier(): void {
   compteur.textContent = String(nombreArticles(panier));
 }
 
-function afficherCatalogue(): void {
-  catalogue.forEach((produit) => {
+function afficherCatalogue(produitsAffiches: Produit[]): void {
+  zoneCatalogue.innerHTML = "";
+  if (produitsAffiches.length === 0) {
+    const message = document.createElement("p");
+    message.textContent = "Aucun produit ne correspond à votre recherche.";
+    zoneCatalogue.appendChild(message);
+    return;
+  }
+  produitsAffiches.forEach((produit) => {
     zoneCatalogue.appendChild(creerCarte(produit));
   });
 }
+function appliquerFiltres(): void {
+  const produitsFiltres = filtrerProduits(
+    catalogue,
+    champRecherche.value,
+    filtreCategorie.value
+  );
+  afficherCatalogue(produitsFiltres);
+}
 
-afficherCatalogue();
+champRecherche.addEventListener("input", appliquerFiltres);
+filtreCategorie.addEventListener("change", appliquerFiltres);
+
+
+afficherCatalogue(catalogue);
 afficherPanier();
