@@ -8,3 +8,24 @@ export const catalogue: Produit[] = [
   { id: 5, nom: "Sac en wax", prix: 9500, categorie: "accessoires", stock: 7 },
   { id: 6, nom: "Panier tressé", prix: 6000, categorie: "accessoires", stock: 4 },
 ];
+export function filtrerProduits(
+  produits: Produit[],
+  recherche: string,
+  categorie: string
+): Produit[] {
+  const texte = recherche
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "");
+
+  return produits.filter((produit) => {
+    const nom = produit.nom
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[̀-ͯ]/g, "");
+    const rechercheOk = nom.includes(texte);
+    const categorieOk = categorie === "toutes" || produit.categorie === categorie;
+    return rechercheOk && categorieOk;
+  });
+}
