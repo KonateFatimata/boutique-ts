@@ -10,6 +10,8 @@ const zoneTotal = trouver<HTMLParagraphElement>("total");
 const champRecherche = trouver<HTMLInputElement>("recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("filtre-categorie");
 const compteur = trouver<HTMLSpanElement>("compteur");
+const messagePanierVide = trouver<HTMLParagraphElement>("panier-vide");
+const boutonVider = trouver<HTMLButtonElement>("vider-panier"); 
 
 let panier: LignePanier[] = [];
 
@@ -64,7 +66,8 @@ function afficherPanier(): void {
 
   zoneTotal.textContent = `${totalPanier(panier)} F CFA`;
   compteur.textContent = String(nombreArticles(panier));
-}
+messagePanierVide.hidden = panier.length !== 0;
+  boutonVider.disabled = panier.length === 0;}
 
 function afficherCatalogue(produitsAffiches: Produit[]): void {
   zoneCatalogue.innerHTML = "";
@@ -89,7 +92,12 @@ function appliquerFiltres(): void {
 
 champRecherche.addEventListener("input", appliquerFiltres);
 filtreCategorie.addEventListener("change", appliquerFiltres);
-
+boutonVider.addEventListener("click", () => {
+  if (confirm("Voulez-vous vraiment vider le panier ?")) {
+    panier = [];
+    afficherPanier();
+  }
+});
 
 afficherCatalogue(catalogue);
 afficherPanier();
