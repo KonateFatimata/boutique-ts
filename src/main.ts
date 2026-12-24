@@ -10,7 +10,8 @@ const zoneTotal = trouver<HTMLElement>("#total");
 const compteur = trouver<HTMLSpanElement>("#compteur");
 const champRecherche = trouver<HTMLInputElement>("#recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("#filtre-categorie");
-
+const messagePanierVide = trouver<HTMLParagraphElement>("#panier-vide");
+const boutonVider = trouver<HTMLButtonElement>("#vider-panier"); 
 function creerCarte(produit: Produit): HTMLElement {
   const article = document.createElement("article");
   article.className = "carte";
