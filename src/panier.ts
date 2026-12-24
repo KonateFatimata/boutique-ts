@@ -1,6 +1,12 @@
-import type { LignePanier, Produit } from "./types";
-
-export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LignePanier[] {
+ import type { LignePanier, Produit } from "./types";
+export function quantiteDans(panier: LignePanier[], produitId: number): number {
+  const ligne = panier.find((l) => l.produit.id === produitId);
+  return ligne ? ligne.quantite : 0;
+}
+export function ajouterAuPanier(panier: LignePanier[], produit: Produit): LignePanier[] { 
+  if (quantiteDans(panier, produit.id) >= produit.stock) {
+    return panier;
+  }
   const ligne = panier.find((l) => l.produit.id === produit.id);
   if (ligne) {
     return panier.map((l) =>

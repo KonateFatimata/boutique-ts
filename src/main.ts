@@ -2,7 +2,7 @@ import { catalogue, filtrerProduits } from "./catalogue";
 import { formatPrix } from "./outils";
 import type { Produit, LignePanier } from "./types";
 import { trouver } from "./dom";
-import { ajouterAuPanier, retirerDuPanier, totalPanier, nombreArticles } from "./panier";
+import { ajouterAuPanier, retirerDuPanier, totalPanier, nombreArticles, quantiteDans } from "./panier";
 
 const zoneCatalogue = trouver<HTMLDivElement>("catalogue");
 const listePanier = trouver<HTMLUListElement>("lignes-panier");
@@ -33,10 +33,15 @@ function creerCarte(produit: Produit): HTMLElement {
     bouton.textContent = "Épuisé";
     bouton.disabled = true;
   }
+  if (quantiteDans(panier, produit.id) >= produit.stock) {
+    bouton.textContent = "Stock atteint";
+    bouton.disabled = true;
+  }
 
   bouton.addEventListener("click", () => {
     panier = ajouterAuPanier(panier, produit);
     afficherPanier();
+    appliquerFiltres();
   });
 
   article.append(titre, prix, bouton);
@@ -52,6 +57,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
   boutonRetirer.addEventListener("click", () => {
     panier = retirerDuPanier(panier, ligne.produit.id);
     afficherPanier();
+    appliquerFiltres();
   });
 
   li.appendChild(boutonRetirer);
@@ -96,6 +102,7 @@ boutonVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider le panier ?")) {
     panier = [];
     afficherPanier();
+    appliquerFiltres();
   }
 });
 
