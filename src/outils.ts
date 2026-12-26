@@ -1,4 +1,4 @@
-import type { Produit, Tri } from "./types";
+import type { LignePanier, Produit, Resume, Tri } from "./types";
 
 const formateur = new Intl.NumberFormat("fr-SN", { style: "currency", currency: "XOF" });
 
@@ -20,4 +20,25 @@ export function trierProduits(produits: Produit[], tri: Tri): Produit[] {
     copie.sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   }
   return copie;
+}
+
+export function normaliserCodePromo(code: string): string {
+  return code.trim().toUpperCase();
+}
+
+export function calculerResume(lignes: LignePanier[], codePromo: string): Resume {
+  const sousTotal = lignes.reduce((total, ligne) => total + ligne.produit.prix * ligne.quantite, 0);
+  const code = normaliserCodePromo(codePromo);
+  const remise = code === "TERANGA10" ? Math.round(sousTotal * 0.1) : 0;
+  const apresRemise = sousTotal - remise;
+  let livraison = 0;
+  if (sousTotal === 0) {
+    livraison = 0;
+  } else if (apresRemise >= 30000) {
+    livraison = 0;
+  } else {
+    livraison = 2000;
+  }
+  const total = apresRemise + livraison;
+  return { sousTotal, remise, livraison, total };
 }

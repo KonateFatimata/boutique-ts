@@ -1,9 +1,9 @@
 import { catalogue, filtrerProduits } from "./catalogue";
-import { formatPrix, estTri, trierProduits } from "./outils.ts";
+import { calculerResume, formatPrix, estTri, normaliserCodePromo, trierProduits } from "./outils.ts";
 import type { Tri } from "./types.ts";
 import type { Produit, LignePanier } from "./types";
 import { trouver } from "./dom";
-import { ajouterAuPanier, retirerDuPanier, totalPanier, nombreArticles, quantiteDans, changerQuantite } from "./panier";
+import { ajouterAuPanier, retirerDuPanier, nombreArticles, quantiteDans, changerQuantite } from "./panier";
 
 const zoneCatalogue = trouver<HTMLDivElement>("catalogue");
 const listePanier = trouver<HTMLUListElement>("lignes-panier");
@@ -15,7 +15,13 @@ let tri: Tri = "catalogue";
 const compteur = trouver<HTMLSpanElement>("compteur");
 const messagePanierVide = trouver<HTMLParagraphElement>("panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("vider-panier"); 
-
+const zoneSousTotal = trouver<HTMLParagraphElement>("sous-total");
+const zoneRemise = trouver<HTMLParagraphElement>("remise");
+const zoneLivraison = trouver<HTMLParagraphElement>("livraison");
+const champCodePromo = trouver<HTMLInputElement>("code-promo");
+const boutonPromo = trouver<HTMLButtonElement>("appliquer-promo");
+const messagePromo = trouver<HTMLParagraphElement>("message-promo");
+let codePromoApplique = "";
 let panier: LignePanier[] = [];
 
 function creerCarte(produit: Produit): HTMLElement {
@@ -94,7 +100,11 @@ function afficherPanier(): void {
     listePanier.appendChild(creerLignePanier(ligne));
   });
 
-  zoneTotal.textContent = `${totalPanier(panier)} F CFA`;
+  const resume = calculerResume(panier, codePromoApplique);
+zoneSousTotal.textContent = formatPrix(resume.sousTotal);
+zoneRemise.textContent = formatPrix(resume.remise);
+zoneLivraison.textContent = formatPrix(resume.livraison);
+zoneTotal.textContent = formatPrix(resume.total);
   compteur.textContent = String(nombreArticles(panier));
 messagePanierVide.hidden = panier.length !== 0;
   boutonVider.disabled = panier.length === 0;}
@@ -135,6 +145,17 @@ boutonVider.addEventListener("click", () => {
     afficherPanier();
     appliquerFiltres();
   }
+});
+boutonPromo.addEventListener("click", () => {
+  const code = normaliserCodePromo(champCodePromo.value);
+  if (code === "TERANGA10") {
+    codePromoApplique = code;
+    messagePromo.textContent = "Code appliqué : -10%";
+  } else {
+    codePromoApplique = "";
+    messagePromo.textContent = "Code invalide";
+  }
+  afficherPanier();
 });
 
 afficherCatalogue(catalogue);
