@@ -1,5 +1,6 @@
 import { catalogue, filtrerProduits } from "./catalogue";
-import { formatPrix } from "./outils";
+import { formatPrix, estTri, trierProduits } from "./outils.ts";
+import type { Tri } from "./types.ts";
 import type { Produit, LignePanier } from "./types";
 import { trouver } from "./dom";
 import { ajouterAuPanier, retirerDuPanier, totalPanier, nombreArticles, quantiteDans, changerQuantite } from "./panier";
@@ -9,6 +10,8 @@ const listePanier = trouver<HTMLUListElement>("lignes-panier");
 const zoneTotal = trouver<HTMLParagraphElement>("total");
 const champRecherche = trouver<HTMLInputElement>("recherche");
 const filtreCategorie = trouver<HTMLSelectElement>("filtre-categorie");
+const selectTri = trouver<HTMLSelectElement>("tri");
+let tri: Tri = "catalogue";
 const compteur = trouver<HTMLSpanElement>("compteur");
 const messagePanierVide = trouver<HTMLParagraphElement>("panier-vide");
 const boutonVider = trouver<HTMLButtonElement>("vider-panier"); 
@@ -114,10 +117,17 @@ function appliquerFiltres(): void {
     champRecherche.value,
     filtreCategorie.value
   );
-  afficherCatalogue(produitsFiltres);
+  const produitsTries = trierProduits(produitsFiltres, tri);
+afficherCatalogue(produitsTries);
 }
 
 champRecherche.addEventListener("input", appliquerFiltres);
+selectTri.addEventListener("change", () => {
+  if (estTri(selectTri.value)) {
+    tri = selectTri.value;
+    appliquerFiltres();
+  }
+});
 filtreCategorie.addEventListener("change", appliquerFiltres);
 boutonVider.addEventListener("click", () => {
   if (confirm("Voulez-vous vraiment vider le panier ?")) {

@@ -1,5 +1,7 @@
 export type Categorie = "vetements" | "chaussures" | "accessoires" | "beaute";
 
+export type Tri = "catalogue" | "prix-croissant" | "prix-decroissant" | "nom";
+
 export type Produit = {
   readonly id: number;
   nom: string;
