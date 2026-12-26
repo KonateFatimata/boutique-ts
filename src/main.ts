@@ -1,5 +1,5 @@
 import { catalogue, filtrerProduits } from "./catalogue";
-import { calculerResume, formatPrix, estTri, normaliserCodePromo, trierProduits } from "./outils.ts";
+import { calculerResume, formatPrix, estTri, normaliserCodePromo, trierProduits, panierVersTexte, texteVersPanier } from "./outils.ts";
 import type { Tri } from "./types.ts";
 import type { Produit, LignePanier } from "./types";
 import { trouver } from "./dom";
@@ -22,8 +22,20 @@ const champCodePromo = trouver<HTMLInputElement>("code-promo");
 const boutonPromo = trouver<HTMLButtonElement>("appliquer-promo");
 const messagePromo = trouver<HTMLParagraphElement>("message-promo");
 let codePromoApplique = "";
-let panier: LignePanier[] = [];
 
+let panier: LignePanier[] = [];
+const panierSauve = localStorage.getItem("boutique-panier");
+if (panierSauve !== null) {
+  panier = texteVersPanier(panierSauve, catalogue);
+}
+
+function sauvegarderPanier(): void {
+  if (panier.length === 0) {
+    localStorage.removeItem("boutique-panier");
+  } else {
+    localStorage.setItem("boutique-panier", panierVersTexte(panier));
+  }
+}
 function creerCarte(produit: Produit): HTMLElement {
   const article = document.createElement("article");
   article.className = "carte";
@@ -95,6 +107,7 @@ function creerLignePanier(ligne: LignePanier): HTMLLIElement {
 
 
 function afficherPanier(): void {
+  sauvegarderPanier();
   listePanier.innerHTML = "";
   panier.forEach((ligne) => {
     listePanier.appendChild(creerLignePanier(ligne));
